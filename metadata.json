@@ -1,0 +1,8 @@
+{
+  "name": "End to End Dispatched Report",
+  "description": "End-to-end order dispatch, store capacity, and business unit performance analytics dashboard with browser-side Excel/CSV upload.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

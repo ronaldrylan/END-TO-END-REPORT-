@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #e9f0fa;
+  --card: #ffffff;
+  --ink: #0d2146;
+  --ink2: #41506b;
+  --muted: #6a7893;
+  --line: #d3dfef;
+  --track: #e3ebf6;
+  --chip: #f1f6fc;
+  --hover: #f4f8fd;
+  --hd1: #0a3f9c;
+  --hd2: #1a73e8;
+  --hdg1: #0b7a4b;
+  --hdg2: #18b36b;
+  --planned: #1f78e8;
+  --affected: #ee5d2f;
+  --dispatched: #14b36b;
+  --held: #8fa0bd;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --s4: #eda100;
+  --s5: #e87ba4;
+  --s6: #7a5af0;
+  --ring: #14b36b;
+  --stamp: #ffd75e;
+  --display: 'Sora', system-ui, sans-serif;
+  --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shadow: 0 1px 2px rgba(13, 33, 70, 0.07), 0 6px 18px rgba(13, 33, 70, 0.06);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #050c1f;
+  --card: #0b1633;
+  --ink: #f1f5ff;
+  --ink2: #b4c3e0;
+  --muted: #7c8fb5;
+  --line: #1c3160;
+  --track: #182850;
+  --chip: #101f44;
+  --hover: #162957;
+  --hd1: #0a2d73;
+  --hd2: #1553bd;
+  --hdg1: #096840;
+  --hdg2: #159b60;
+  --planned: #1ea1f2;
+  --affected: #f05d30;
+  --dispatched: #1cc978;
+  --held: #6b7ea8;
+  --s1: #2b86f0;
+  --s2: #f06732;
+  --s3: #1bc47b;
+  --s4: #e69d14;
+  --s6: #8e6df7;
+  --ring: #1cc978;
+  --shadow: 0 2px 6px rgba(2, 6, 18, 0.45), 0 10px 28px rgba(2, 6, 18, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:root.dark body {
+  background-image:
+    radial-gradient(80% 40% at 20% 0%, rgba(24, 86, 209, 0.22), transparent 65%),
+    radial-gradient(70% 45% at 85% 5%, rgba(16, 168, 120, 0.12), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--display);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--planned);
+  outline-offset: 2px;
+}
+
+.dash-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dash-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dash-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.dash-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
