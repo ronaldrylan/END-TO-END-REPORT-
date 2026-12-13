@@ -24,7 +24,7 @@ const HEAD: Record<string, string[]> = {
   cap: ['cap', 'store capacity'],
   doc: ['document type'],
   whse: ['whse proc. type'],
-  pdate: ['planned date'],
+  pdate: ['planned date', 'planned dispatch date', 'plan date'],
   shift: ['shift'],
   scen: ['business scenario', 'scenario'],
 };
@@ -50,6 +50,22 @@ function mapCols(headers: CellValue[] | undefined): Record<string, number> {
       c.created = partial;
     } else if (hh[7] && hh[7].includes('creat')) {
       c.created = 7;
+    }
+  }
+  if (c.pdate < 0) {
+    const partial = hh.findIndex((x) => x.includes('planned date'));
+    if (partial >= 0) {
+      c.pdate = partial;
+    } else if (hh[38] && hh[38].includes('plan')) {
+      c.pdate = 38;
+    }
+  }
+  if (c.shift < 0) {
+    const partial = hh.findIndex((x) => x.includes('shift'));
+    if (partial >= 0) {
+      c.shift = partial;
+    } else if (hh[39] && hh[39].includes('shift')) {
+      c.shift = 39;
     }
   }
   if (c.ship < 0 && c.shipCode >= 0) {
@@ -302,6 +318,7 @@ function buildDataset(matrix: Matrix): Dataset {
     stat: [],
     shift: [],
     scen: [],
+    rem: [],
   };
 
   const ix = (k: keyof DictionaryTables, v: string): number => {
@@ -351,12 +368,14 @@ function buildDataset(matrix: Matrix): Dataset {
     const shf = S2(g(r, 'shift')).toUpperCase();
     const scenVal = S2(g(r, 'scen'));
     const shipVal = S2(g(r, 'ship')) || S2(g(r, 'shipCode'));
+    const remLabel = S2(g(r, 'rem'));
     const extraSearch = [
       S2(g(r, 'erp')),
       S2(g(r, 'route')),
       S2(g(r, 'shipCode')),
       S2(g(r, 'comments')),
       S2(g(r, 'mdc')),
+      remLabel,
     ]
       .filter(Boolean)
       .join(' ');
@@ -385,6 +404,7 @@ function buildDataset(matrix: Matrix): Dataset {
       scenVal ? ix('scen', scenVal) : -1,
       createdOn,
       extraSearch || undefined,
+      remLabel ? ix('rem', remLabel) : -1,
     ]);
   }
 

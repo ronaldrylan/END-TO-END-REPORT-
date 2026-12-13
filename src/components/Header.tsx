@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
-import { CalendarDays, RotateCcw, SunMoon, Upload } from 'lucide-react';
-import type { ThemeMode } from '../types/dispatch';
+import { ArrowLeft, CalendarDays, Clock3, RotateCcw, SunMoon, Upload } from 'lucide-react';
+import type { AppPage, ThemeMode } from '../types/dispatch';
+import { fmt } from '../utils/dispatchEngine';
 import { LogoIcon } from './Icons';
 
 interface HeaderProps {
@@ -8,6 +9,9 @@ interface HeaderProps {
   stampText: string;
   isCustomData: boolean;
   theme: ThemeMode;
+  activePage: AppPage;
+  pendingCount: number;
+  onChangePage: (page: AppPage) => void;
   onUploadFile: (file: File) => void;
   onRestoreOriginal: () => void;
   onCycleTheme: () => void;
@@ -19,6 +23,9 @@ export const Header: React.FC<HeaderProps> = ({
   stampText,
   isCustomData,
   theme,
+  activePage,
+  pendingCount,
+  onChangePage,
   onUploadFile,
   onRestoreOriginal,
   onCycleTheme,
@@ -35,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const themeLabel = `Theme: ${theme[0].toUpperCase()}${theme.slice(1)}`;
+  const isPendingPage = activePage === 'pending';
 
   return (
     <header
@@ -63,7 +71,9 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'text-[18px] sm:text-[22px] xl:text-[25px]'
               } leading-tight tracking-[-0.01em] text-white`}
             >
-              End to End Dispatched Report
+              {isPendingPage
+                ? 'Pending & Non-Dispatched Ageing Report'
+                : 'End to End Dispatched Report'}
             </h1>
             <p
               className={`italic text-[#cfe0f7] ${
@@ -72,7 +82,9 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'mt-0.5 text-[12px] sm:text-[13.5px] xl:text-[14px] truncate sm:whitespace-normal'
               }`}
             >
-              From Plan to Dispatch – Filtered by Initial Planned &amp; Over-Cap Rules
+              {isPendingPage
+                ? 'Orders Not Yet Final Dispatched – BU, Scenario, Process Type & Ageing Summary'
+                : 'From Plan to Dispatch – Filtered by Initial Planned & Over-Cap Rules'}
             </p>
           </div>
         </div>
@@ -100,6 +112,30 @@ export const Header: React.FC<HeaderProps> = ({
               </b>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onChangePage(isPendingPage ? 'overview' : 'pending')}
+            className={`inline-flex items-center gap-1.5 border rounded-[9px] px-2.5 ${
+              desktopFit ? 'py-1 min-h-[30px] text-[12px]' : 'py-2 sm:py-1.5 min-h-[40px] sm:min-h-[34px] text-[12.5px]'
+            } font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+              isPendingPage
+                ? 'bg-white text-[#0a3f9c] hover:bg-[#e8f0ff] border-white'
+                : 'bg-[#f59e0b] text-[#0d2146] hover:bg-[#fbbf24] border-[#fbbf24]'
+            }`}
+          >
+            {isPendingPage ? (
+              <>
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                Back to Dispatch Report
+              </>
+            ) : (
+              <>
+                <Clock3 className="w-3.5 h-3.5" aria-hidden="true" />
+                Pending Ageing ({fmt(pendingCount)})
+              </>
+            )}
+          </button>
 
           <input
             ref={fileInputRef}

@@ -13,9 +13,11 @@ import { Header } from './components/Header';
 import { KpiStrip } from './components/KpiStrip';
 import { NotesPopover } from './components/NotesPopover';
 import { OrderFlowPanel } from './components/OrderFlowPanel';
+import { PendingAgeingPage } from './components/PendingAgeingPage';
 import { TooltipPortal } from './components/TooltipPortal';
 import { ORIG_DATA, ORIG_STAMP } from './data/initialDataset';
 import type {
+  AppPage,
   AvailDateFilter,
   AvailGroupBy,
   Dataset,
@@ -26,6 +28,7 @@ import type {
   TooltipData,
   TrendGrain,
 } from './types/dispatch';
+import { isNotFinalDispatched } from './utils/ageingEngine';
 import {
   buildReasonClasses,
   calcAvailableMetrics,
@@ -86,6 +89,7 @@ export default function App() {
   const [trendGrain, setTrendGrain] = useState<TrendGrain>('week');
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [notesOpen, setNotesOpen] = useState<boolean>(false);
+  const [activePage, setActivePage] = useState<AppPage>('overview');
 
   const [statusMsg, setStatusMsg] = useState<{ text: string; err: boolean } | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -103,6 +107,12 @@ export default function App() {
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const desktopFit = viewport.w >= 1100;
+  const overviewDesktopFit = desktopFit && activePage === 'overview';
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setTooltip(null);
+  }, [activePage]);
 
   useEffect(() => {
     const updateViewport = () => {
@@ -118,7 +128,7 @@ export default function App() {
 
   useEffect(() => {
     const el = canvasRef.current;
-    if (!el || !desktopFit) return;
+    if (!el || !overviewDesktopFit) return;
 
     const measure = () => {
       const h = Math.max(CH, el.scrollHeight || el.offsetHeight || CH);
@@ -131,10 +141,10 @@ export default function App() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [desktopFit]);
+  }, [overviewDesktopFit]);
 
   const targetHeight = Math.max(CH, canvasHeight);
-  const scale = desktopFit
+  const scale = overviewDesktopFit
     ? Math.min(viewport.w / CW, viewport.h / targetHeight, 1.35)
     : 1;
 
@@ -317,6 +327,15 @@ export default function App() {
     [dataset, filtered, availDateFilter],
   );
 
+  const pendingCount = useMemo(
+    () =>
+      dataset.R.reduce(
+        (acc, r) => acc + (isNotFinalDispatched(dataset, r) ? 1 : 0),
+        0,
+      ),
+    [dataset],
+  );
+
   const isFiltered = Boolean(
     filters.bus.length ||
       filters.brand ||
@@ -332,7 +351,7 @@ export default function App() {
   return (
     <div
       className={`w-full bg-[var(--bg)] text-[var(--ink)] relative ${
-        desktopFit
+        overviewDesktopFit
           ? 'h-screen overflow-hidden flex items-start justify-center'
           : 'min-h-screen flex flex-col overflow-x-hidden'
       }`}
@@ -359,7 +378,7 @@ export default function App() {
         id="stage"
         className="relative mx-auto w-full"
         style={
-          desktopFit
+          overviewDesktopFit
             ? {
                 width: Math.round(CW * scale),
                 height: Math.round(targetHeight * scale),
@@ -371,9 +390,9 @@ export default function App() {
         <div
           id="canvas"
           ref={canvasRef}
-          className="flex flex-col w-full"
+          className={`flex flex-col w-full ${overviewDesktopFit ? '' : 'min-h-screen'}`}
           style={
-            desktopFit
+            overviewDesktopFit
               ? {
                   width: CW,
                   minHeight: CH,
@@ -388,19 +407,23 @@ export default function App() {
             stampText={stampText}
             isCustomData={isCustomData}
             theme={theme}
+            activePage={activePage}
+            pendingCount={pendingCount}
+            onChangePage={setActivePage}
             onUploadFile={handleFileUpload}
             onRestoreOriginal={handleRestoreOriginal}
             onCycleTheme={handleCycleTheme}
-            desktopFit={desktopFit}
+            desktopFit={overviewDesktopFit}
           />
 
-          <main
-            className={`w-full mx-auto flex flex-col flex-1 ${
-              desktopFit
-                ? 'px-3 py-1.5 gap-1.5'
-                : 'max-w-[1800px] px-3 py-3 sm:px-4 sm:py-3.5 gap-3'
-            }`}
-          >
+          {activePage === 'overview' ? (
+            <main
+              className={`w-full mx-auto flex flex-col flex-1 ${
+                desktopFit
+                  ? 'px-3 py-1.5 gap-1.5'
+                  : 'max-w-[1800px] px-3 py-3 sm:px-4 sm:py-3.5 gap-3'
+              }`}
+            >
             <FilterBar
               dataset={dataset}
               filters={filters}
@@ -509,10 +532,15 @@ export default function App() {
               />
             </div>
           </main>
+          ) : (
+            <main className="w-full flex-1">
+              <PendingAgeingPage dataset={dataset} />
+            </main>
+          )}
 
           <footer
             className={`w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)] border-t border-[var(--line)]/60 ${
-              desktopFit ? 'px-3.5 py-1' : 'max-w-[1680px] px-4 py-2.5'
+              overviewDesktopFit ? 'px-3.5 py-1' : 'max-w-[1640px] px-4 py-2.5'
             }`}
           >
             <span>Confidential | For internal use only</span>
@@ -523,13 +551,15 @@ export default function App() {
         </div>
       </div>
 
-      <NotesPopover
-        open={notesOpen}
-        filteredCount={filtered.length}
-        totalCount={dataset.R.length}
-        isFiltered={isFiltered}
-        onClose={() => setNotesOpen(false)}
-      />
+      {activePage === 'overview' && (
+        <NotesPopover
+          open={notesOpen}
+          filteredCount={filtered.length}
+          totalCount={dataset.R.length}
+          isFiltered={isFiltered}
+          onClose={() => setNotesOpen(false)}
+        />
+      )}
 
       <TooltipPortal tooltip={tooltip} />
     </div>

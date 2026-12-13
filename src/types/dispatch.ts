@@ -8,6 +8,7 @@ export interface DictionaryTables {
   stat: string[];
   shift: string[];
   scen?: string[];
+  rem?: string[];
 }
 
 /**
@@ -20,7 +21,7 @@ export interface DictionaryTables {
  * 5: planned item qty (number)
  * 6: packed qty (number)
  * 7: cartons (number)
- * 8: store capacity / Col Q (number)
+ * 8: store capacity / Col AH (number)
  * 9: packing status index (number)
  * 10: doc type index (number)
  * 11: whse proc type index (number)
@@ -35,6 +36,7 @@ export interface DictionaryTables {
  * 20: optional business scenario index (-1 or undefined if derived)
  * 21: optional created on date YYYY-MM-DD from Column H (string)
  * 22: optional extra searchable columns (ERP Document, Route, Ship-To code, comments)
+ * 23: optional remarks index (-1 or undefined if derived)
  */
 export type RawOrderRow = [
   string,
@@ -60,12 +62,33 @@ export type RawOrderRow = [
   number?,
   string?,
   string?,
+  number?,
 ];
 
 export interface Dataset {
   T: DictionaryTables;
   R: RawOrderRow[];
 }
+
+export type AppPage = 'overview' | 'pending';
+export type AgeingBasis = 'delivery' | 'created' | 'span';
+export type AgeingGroupMode =
+  | 'whse_bu'
+  | 'scen_bu'
+  | 'whse_scen'
+  | 'shift_bu'
+  | 'pdate_shift';
+export type AgeingMetricKey = 'qty' | 'packed' | 'openQty' | 'cartons' | 'orders';
+export type AgeingBucketKey =
+  | 'h24'
+  | 'd1'
+  | 'd2'
+  | 'd3_4'
+  | 'd5_6'
+  | 'd7_9'
+  | 'd10_15'
+  | 'd16_30'
+  | 'gt1m';
 
 export type PlanBasis = 'initial' | 'all';
 export type TrendGrain = 'day' | 'week' | 'month';
